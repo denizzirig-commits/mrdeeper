@@ -1,4 +1,23 @@
-# Mr Deeper Studio — Site Specification v1
+# Mr Deeper Studio — Site Specification v1.1
+
+> **v1.1 — revisions made during implementation.** Everything below is the built state.
+> Five values changed from v1 after rendering the page and reading the result:
+>
+> 1. **Camera radius inverted** (§4.2). v1 pulled *closest* (3.45) at mid-page, which put
+>    the Core at maximum size directly behind the densest text. It now *recedes*
+>    (5.60 → 7.20 → 5.60) through the reading sections.
+> 2. **Reading scrim + Core attenuation added** (§4.6). New — v1 had no mechanism to stop
+>    the particle field competing with body copy, and it badly did.
+> 3. **`lookAt` x-bias dropped.** v1 had no such term; an attempt to add one during the
+>    build was removed — a world-space `lookAt` offset maps to an unpredictable screen
+>    direction as the camera orbits, so it pushed the Core left as often as right.
+> 4. **`--ink-3` lightened** `#6b6660` → `#837d75`. The v1 value measured 3.5:1 on `--bg`,
+>    failing AA for 11px meta text. Now 4.8:1.
+> 5. **Concept plate composition rebuilt** (§7.4). The v1 conic-gradient produced a visible
+>    seam at its centre point and a muddy brown wash; replaced with angled scanlines.
+>
+> Smaller build-time additions: mobile header scale steps ≤560px, a mobile hero copy
+> scrim, `CORE_Y` lift on mobile, and a stronger blurred header backdrop — all §7.1 / §5.1.
 
 **Deliverable:** one self-contained `index.html`. No build step, no framework, no bundler.
 Three.js r0.160 via unpkg importmap. Fonts via Google Fonts CSS import. **No external
@@ -36,7 +55,7 @@ rules, and per-letter blur-up reveals.
 | `--bg-well` | `#050505` | shader gradient floor, card wells |
 | `--ink` | `#f2ede4` | primary warm-white text, particles |
 | `--ink-2` | `#a8a29a` | body copy, secondary |
-| `--ink-3` | `#6b6660` | eyebrows, meta, indices |
+| `--ink-3` | `#837d75` | eyebrows, meta, indices (4.8:1 on `--bg`) |
 | `--rule` | `rgba(242, 237, 228, 0.10)` | hairlines |
 | `--rule-strong` | `rgba(242, 237, 228, 0.22)` | active hairlines |
 | `--amber` | `#e8a657` | THE accent. Single hue. |
@@ -493,7 +512,7 @@ scrollVel = Math.abs(targetScroll - s);   // 0 at rest, ~0.05 on a fast flick
 ```js
 const FIT   = LOW ? 1.32 : 1.0;
 const phi   = s * Math.PI * 1.55 + 0.35;            // 20° → 299°, a 279° arc
-const rad   = (5.60 - Math.sin(s * Math.PI) * 2.15) * FIT;   // 5.60 → 3.45 → 5.60
+const rad   = (5.60 + Math.sin(s * Math.PI) * 1.60) * FIT;   // 5.60 → 7.20 → 5.60
 const yPos  = 1.15 * Math.cos(s * Math.PI) - 0.05;           // +1.10 → -0.05 → -1.20
 
 targetPos.set(
@@ -505,9 +524,18 @@ camera.position.lerp(targetPos, 0.045);
 camera.lookAt(0, -0.05 + s * 0.30, 0);
 ```
 
-Read as composition: **hero** = above, wide, looking down onto the Core. **Work** =
-level with it, closest (radius 3.45). **Contact** = below it, pulled back out, looking
-up — the Core sits high in frame above the contact links.
+Read as composition: **hero** = above, close, looking down onto the Core. **Work /
+Concepts** = level with it and pulled furthest back (radius 7.20), so it reads as depth
+behind the type rather than an object in front of it. **Contact** = below it, back in
+close, looking up — the Core re-gathers and sits centre-frame beside the links.
+
+`lookAt` takes **no** horizontal bias. A world-space x-offset does not map to a stable
+screen direction while the camera orbits — it swings the Core left or right depending on
+azimuth — so framing is handled by §4.6 instead.
+
+On mobile the Core is lifted in world space, `CORE_Y = 1.15` (added to
+`core.position.y`), because copy is full-width and bottom-aligned there. World Y maps to
+screen Y regardless of azimuth, so this offset is stable through the whole orbit.
 
 ### 4.3 The disperse curve
 
@@ -528,6 +556,35 @@ core.rotation.x  = py * 0.10;
 core.rotation.z  = px * 0.03;
 core.position.y  = Math.sin(t * 0.35) * 0.06;
 ```
+
+### 4.6 Reading bias — scrim + Core attenuation
+
+The Core must never compete with body copy. One driver, `bias`, ramps up across the
+text-heavy middle of the page and back down at Contact:
+
+```js
+const bias = smoothstep(0.06, 0.26, targetScroll)
+           * (1.0 - smoothstep(0.84, 0.98, targetScroll));
+```
+
+It is computed from **raw** scroll, not the smoothed `s`, so it still tracks the page
+when `REDUCED` has frozen the camera.
+
+`bias` drives six things, every frame:
+
+| Target | At rest (`bias = 0`) | Fully inside content (`bias = 1`) |
+|---|---|---|
+| `.scrim` opacity | `0` | `0.46` |
+| shell `uOpacity` | `0.92` | `0.53` |
+| cage `uOpacity` | `0.26` | `0.17` |
+| glow sprite opacity | `0.85` | `0.34` |
+| dust opacity | `0.42` | `0.27` |
+| ring opacity | `0.20` / `0.12` | `0.12` / `0.072` |
+| bg halo `uAtten` | `1.0` | `0.45` |
+
+`.scrim` is `position:fixed; inset:0; z-index:5; background:var(--bg)` — it sits above
+the canvas (z 0) and below `main` (z 10). Hero and Contact keep the Core at full
+strength; the middle of the page dims it to roughly a third of its presence.
 
 ### 4.5 Reduced motion
 
@@ -741,15 +798,19 @@ it is a layered CSS composition, unique per card via a `--a` angle variable:
 ```css
 .plate {
   background:
-    radial-gradient(120% 90% at 22% 18%, rgba(232,166,87,0.22), transparent 55%),
-    conic-gradient(from var(--a) at 50% 50%,
-                   rgba(242,237,228,0.06), rgba(242,237,228,0.00) 35%,
-                   rgba(232,166,87,0.10) 62%, rgba(242,237,228,0.05) 100%),
-    linear-gradient(180deg, #0f0f0f, #050505);
+    radial-gradient(78% 62% at 26% 20%, rgba(232,166,87,0.20), transparent 64%),
+    radial-gradient(52% 44% at 76% 82%, rgba(242,237,228,0.055), transparent 72%),
+    repeating-linear-gradient(var(--a),
+        rgba(242,237,228,0.045) 0 1px, rgba(242,237,228,0) 1px 8px),
+    linear-gradient(168deg, #111111 0%, #060606 72%);
   border: 1px solid var(--rule);
+  overflow: hidden;
 }
 ```
-Card angles: `--a: 210deg / 15deg / 305deg / 120deg`.
+Card scanline angles: `--a: 0deg / 90deg / 24deg / -24deg`.
+
+`.concept-card` itself carries `background: var(--bg)` so the caption sits on a solid
+tile rather than open canvas. The gap between cards still shows the WebGL stage.
 Hover: plate `transform: scale(1.02)` `0.7s var(--e-expo)` and its border →
 `var(--amber-dim)`.
 
@@ -809,9 +870,9 @@ function tick() {
 }
 ```
 
-Only **two** DOM writes happen per frame (cursor ring transform, rail fill height); both
-are `style.transform` / `style.height` on `position:fixed` elements, so no layout is
-triggered. Everything else is driven by CSS classes set by the IntersectionObserver.
+Only **three** DOM writes happen per frame (cursor ring transform, rail fill height,
+scrim opacity); all are on `position:fixed` elements and touch only compositor
+properties, so no layout is triggered. Everything else is driven by CSS classes set by the IntersectionObserver.
 
 ### 8.1 Resize
 
@@ -854,5 +915,6 @@ Target: 60fps desktop, ≥ 50fps on an iPhone 12 / mid-range Android.
 - If WebGL context creation throws, the canvas is removed and `body` falls back to
   `background: radial-gradient(70% 50% at 50% 30%, #141110, #0a0a0a)`. The whole page
   still reads and scrolls.
-- Contrast: `--ink` on `--bg` = 15.6:1; `--ink-2` on `--bg` = 7.4:1; `--amber` on `--bg`
-  = 8.2:1. All pass AA for their sizes.
+- Contrast on `--bg`: `--ink` 15.6:1, `--ink-2` 7.4:1, `--amber` 8.2:1, `--ink-3` 4.8:1.
+  All pass AA at the sizes they are used. `--ink-3` carries the 11px meta text, so it is
+  the binding constraint — do not darken it below `#837d75`.

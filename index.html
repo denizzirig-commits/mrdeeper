@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mr Deeper Studio</title>
+<meta name="description" content="Mr Deeper Studio — an independent creative studio. Direction, motion and identity for brands that would rather be felt than skimmed.">
+<meta name="theme-color" content="#0a0a0a">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap');
+
+/* ============================================================
+   1. TOKENS
+   ============================================================ */
+:root{
+  --bg:          #0a0a0a;
+  --bg-well:     #050505;
+  --ink:         #f2ede4;
+  --ink-2:       #a8a29a;
+  --ink-3:       #837d75;
+  --rule:        rgba(242,237,228,0.10);
+  --rule-strong: rgba(242,237,228,0.22);
+  --amber:       #e8a657;
+  --amber-dim:   #a9773a;
+  --amber-glow:  rgba(232,166,87,0.28);
+
+  --e-expo:  cubic-bezier(0.16, 1, 0.30, 1);
+  --e-quart: cubic-bezier(0.25, 1, 0.50, 1);
+  --e-soft:  cubic-bezier(0.65, 0, 0.35, 1);
+
+  --gut: clamp(20px, 5vw, 72px);
+  --maxw: 1440px;
+  --hdr-h: 72px;
+  --sec-pad: clamp(96px, 16vh, 200px);
+  --gap: clamp(16px, 2.2vw, 32px);
+
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans:  'Inter Tight', system-ui, -apple-system, sans-serif;
+  --mono:  'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ============================================================
+   2. RESET / BASE
+   ============================================================ */
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{
+  -webkit-text-size-adjust:100%;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+body{
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight:300;
+  font-size:16px;
+  line-height:1.75;
+  letter-spacing:0.005em;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+@media (max-width:720px){ body{ font-size:15px; } }
+
+body.no-webgl{
+  background: radial-gradient(70% 50% at 50% 30%, #141110, #0a0a0a);
+}
+
+img,svg{ display:block; max-width:100%; }
+a{ color:inherit; text-decoration:none; }
+::selection{ background: rgba(232,166,87,0.24); color: var(--ink); }
+
+:focus-visible{
+  outline:1px solid var(--amber);
+  outline-offset:4px;
+  border-radius:2px;
+}
+
+/* ============================================================
+   3. STAGE / GRAIN
+   ============================================================ */
+#stage{
+  position:fixed; inset:0;
+  width:100%; height:100%;
+  z-index:0;
+  display:block;
+  outline:none;
+}
+/* content scrim — lifts type off the Core through the reading sections */
+.scrim{
+  position:fixed; inset:0;
+  z-index:5;
+  pointer-events:none;
+  background: var(--bg);
+  opacity:0;
+  will-change:opacity;
+}
+.grain{
+  position:fixed; inset:-120px;
+  z-index:1;
+  pointer-events:none;
+  opacity:0.035;
+  background-repeat:repeat;
+  will-change:background-position;
+  animation: grain 0.6s steps(1) infinite;
+}
+@keyframes grain{
+  0%   { background-position:  0px    0px; }
+  12.5%{ background-position: -32px  18px; }
+  25%  { background-position:  22px -40px; }
+  37.5%{ background-position: -46px -12px; }
+  50%  { background-position:  38px  30px; }
+  62.5%{ background-position: -18px  44px; }
+  75%  { background-position:  50px -26px; }
+  87.5%{ background-position: -40px   8px; }
+}
+
+/* ============================================================
+   4. LAYOUT PRIMITIVES
+   ============================================================ */
+main{ position:relative; z-index:10; }
+
+.wrap{
+  width:100%;
+  max-width: var(--maxw);
+  margin:0 auto;
+  padding-left: var(--gut);
+  padding-right: var(--gut);
+}
+section{ padding-top: var(--sec-pad); padding-bottom: var(--sec-pad); }
+
+.eyebrow{
+  font-family: var(--mono);
+  font-weight:300;
+  font-size:11px;
+  letter-spacing:0.28em;
+  line-height:1;
+  text-transform:uppercase;
+  color: var(--ink-3);
+}
+.rule{
+  height:1px;
+  width:100%;
+  background: var(--rule);
+  transform: scaleX(0);
+  transform-origin:left;
+  transition: transform 1.2s var(--e-expo);
+}
+.is-in .rule{ transform: scaleX(1); }
+
+.sec-title{
+  font-family: var(--serif);
+  font-weight:400;
+  font-size: clamp(38px, 6.2vw, 92px);
+  line-height:0.98;
+  letter-spacing:-0.015em;
+  color: var(--ink);
+  margin-top:26px;
+}
+.sec-title em{ font-style:italic; color: var(--amber); letter-spacing:-0.01em; }
+
+.lead{
+  font-size: clamp(17px, 2vw, 22px);
+  line-height:1.6;
+  letter-spacing:0;
+  color: var(--ink-2);
+  max-width:34ch;
+}
+.body{ max-width:46ch; color: var(--ink-2); }
+
+.dot-live{
+  display:inline-block;
+  width:6px; height:6px;
+  border-radius:50%;
+  background: var(--amber);
+  box-shadow:0 0 10px var(--amber-glow);
+  animation: pulse 3.2s var(--e-soft) infinite;
+}
+@keyframes pulse{ 0%,100%{ opacity:0.45; } 50%{ opacity:1; } }
+
+/* ============================================================
+   5. REVEALS
+   ============================================================ */
+.ch{
+  display:inline-block;
+  opacity:0;
+  transform: translateY(0.42em);
+  filter: blur(10px);
+  transition: opacity .95s var(--e-expo),
+              transform .95s var(--e-expo),
+              filter .95s var(--e-expo);
+}
+.sp{ display:inline-block; }
+.is-in .ch{ opacity:1; transform: translateY(0); filter: blur(0); }
+
+[data-reveal] .rv{
+  opacity:0;
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition: opacity .90s var(--e-quart),
+              transform .90s var(--e-quart),
+              filter .90s var(--e-quart);
+  transition-delay:.22s;
+}
+[data-reveal].is-in .rv{ opacity:1; transform: translateY(0); filter: blur(0); }
+
+/* ============================================================
+   6. HEADER
+   ============================================================ */
+.hdr{
+  position:fixed; top:0; left:0; right:0;
+  height: var(--hdr-h);
+  z-index:40;
+  display:flex; align-items:center;
+  background: linear-gradient(#0a0a0a 52%, rgba(10,10,10,0.86) 78%, rgba(10,10,10,0));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.hdr::after{
+  content:''; position:absolute; left:0; right:0; bottom:0;
+  height:1px; background: var(--rule);
+}
+.hdr-in{
+  width:100%; max-width: var(--maxw);
+  margin:0 auto;
+  padding:0 var(--gut);
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+}
+.brand{
+  display:flex; align-items:center; gap:10px;
+  font-family: var(--mono); font-weight:400;
+  font-size:12px; letter-spacing:0.30em; text-transform:uppercase;
+  color: var(--ink);
+  white-space:nowrap;
+}
+.nav{ display:flex; align-items:center; gap:28px; }
+.nav a{
+  position:relative;
+  font-family: var(--mono); font-weight:400;
+  font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+  color: var(--ink-2);
+  padding:6px 0;
+  transition: color .35s var(--e-soft);
+}
+.nav a::after{
+  content:''; position:absolute; left:0; bottom:0;
+  width:0; height:1px; background: var(--amber);
+  transition: width .45s var(--e-expo);
+}
+.nav a:hover{ color: var(--ink); }
+.nav a:hover::after{ width:100%; }
+
+.pill{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:9px 18px;
+  border:1px solid var(--amber-dim);
+  border-radius:999px;
+  color: var(--amber);
+  font-family: var(--mono); font-weight:400;
+  font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+  white-space:nowrap;
+  transition: background .35s var(--e-soft),
+              border-color .35s var(--e-soft),
+              transform .35s var(--e-soft);
+}
+.pill:hover{
+  background: rgba(232,166,87,0.10);
+  border-color: var(--amber);
+  transform: translateY(-1px);
+}
+
+@media (max-width:860px){
+  .hdr-in{ gap:12px; }
+  .nav{ gap:18px; }
+  .nav a[data-opt]{ display:none; }
+  .pill{ padding:8px 12px; letter-spacing:0.12em; }
+  .brand{ font-size:11px; letter-spacing:0.24em; }
+}
+@media (max-width:560px){
+  .hdr-in{ gap:10px; }
+  .brand{ font-size:10px; letter-spacing:0.16em; gap:7px; }
+  .brand .dot-live{ width:5px; height:5px; }
+  .nav{ gap:13px; }
+  .nav a{ font-size:10px; letter-spacing:0.10em; }
+  .pill{ padding:7px 11px; font-size:10px; letter-spacing:0.06em; }
+}
+
+/* ============================================================
+   7. PROGRESS RAIL
+   ============================================================ */
+.rail{
+  position:fixed;
+  right: calc(var(--gut) * 0.55);
+  top:50%; transform:translateY(-50%);
+  z-index:30;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  pointer-events:none;
+}
+.rail-count{
+  font-family: var(--mono); font-weight:300;
+  font-size:12px; letter-spacing:0.12em;
+  color: var(--ink-3);
+}
+.rail-count b{ font-weight:300; color: var(--amber); }
+.rail-track{
+  position:relative;
+  width:1px; height:180px;
+  background: rgba(242,237,228,0.10);
+}
+.rail-fill{
+  position:absolute; top:0; left:0;
+  width:1px; height:0%;
+  background: linear-gradient(var(--amber), rgba(232,166,87,0));
+}
+@media (max-width:860px){ .rail{ display:none; } }
+
+/* ============================================================
+   8. CUSTOM CURSOR  (fine pointer only)
+   ============================================================ */
+.cursor-dot,.cursor-ring{ display:none; }
+
+@media (hover:hover) and (pointer:fine){
+  body{ cursor:none; }
+  a,button{ cursor:none; }
+
+  .cursor-dot{
+    display:block;
+    position:fixed; top:0; left:0;
+    width:5px; height:5px;
+    background: var(--ink);
+    border-radius:50%;
+    transform: translate(-50%,-50%);
+    pointer-events:none;
+    z-index:9999;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring{
+    display:block;
+    position:fixed; top:0; left:0;
+    width:30px; height:30px;
+    border:1px solid rgba(242,237,228,0.35);
+    border-radius:50%;
+    transform: translate(-50%,-50%);
+    pointer-events:none;
+    z-index:9998;
+    transition: width .35s var(--e-expo),
+                height .35s var(--e-expo),
+                border-color .35s var(--e-soft),
+                background .35s var(--e-soft);
+  }
+  .cursor-ring.hot{
+    width:62px; height:62px;
+    border-color: var(--amber);
+    background: rgba(232,166,87,0.06);
+  }
+}
+
+/* ============================================================
+   9. HERO
+   ============================================================ */
+#hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  padding-top: calc(var(--hdr-h) + 40px);
+  padding-bottom:0;
+  display:flex; flex-direction:column; justify-content:flex-end;
+}
+.hero-in{
+  width:100%; max-width: var(--maxw);
+  margin:0 auto;
+  padding:0 var(--gut) 12vh;
+}
+.hero-copy{ width:58%; }
+.h-title{
+  font-family: var(--serif);
+  font-weight:400;
+  font-size: clamp(56px, 11.5vw, 168px);
+  line-height:0.92;
+  letter-spacing:-0.02em;
+  color: var(--ink);
+  margin:24px 0 34px;
+}
+.h-title em{ font-style:italic; color: var(--amber); letter-spacing:-0.01em; }
+
+.hero-foot{
+  position:absolute;
+  left: var(--gut); right: var(--gut);
+  bottom: 34px;
+  max-width: calc(var(--maxw) - var(--gut) * 2);
+  margin:0 auto;
+  display:flex; align-items:flex-end; justify-content:space-between;
+  pointer-events:none;
+}
+.status{
+  display:flex; align-items:center; gap:10px;
+  font-family: var(--mono); font-weight:300;
+  font-size:10px; letter-spacing:0.24em; text-transform:uppercase;
+  color: var(--ink-3);
+}
+.scroll-cue{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+.scroll-cue span{
+  writing-mode: vertical-rl;
+  font-family: var(--mono); font-weight:300;
+  font-size:10px; letter-spacing:0.28em; text-transform:uppercase;
+  color: var(--ink-3);
+}
+.scroll-cue i{
+  position:relative;
+  display:block; width:1px; height:56px;
+  background: var(--rule);
+  overflow:hidden;
+}
+.scroll-cue i::after{
+  content:''; position:absolute; left:0; top:-18px;
+  width:1px; height:18px; background: var(--amber);
+  animation: travel 2.4s var(--e-soft) infinite;
+}
+@keyframes travel{ 0%{ top:-18px; } 100%{ top:56px; } }
+
+@media (max-width:860px){
+  .hero-copy{ width:100%; position:relative; }
+  .hero-in{ padding-bottom: 18vh; }
+  .hero-foot{ bottom:22px; }
+  .scroll-cue span{ display:none; }
+  /* lifts hero copy off the Core, which sits centred on narrow screens */
+  .hero-copy::before{
+    content:'';
+    position:absolute;
+    left:-8vw; right:-8vw; bottom:-10vh; top:-14vh;
+    background: radial-gradient(120% 78% at 40% 62%,
+                rgba(10,10,10,0.90) 0%, rgba(10,10,10,0.72) 46%, rgba(10,10,10,0) 78%);
+    z-index:-1;
+    pointer-events:none;
+  }
+}
+
+/* ============================================================
+   10. APPROACH
+   ============================================================ */
+.cols{
+  margin-top: clamp(56px, 9vh, 110px);
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+.col .idx{
+  display:block;
+  font-family: var(--mono); font-weight:300;
+  font-size:12px; letter-spacing:0.12em;
+  color: var(--ink-3);
+  margin:18px 0 14px;
+}
+.col h3{
+  font-family: var(--serif); font-weight:400;
+  font-size:28px; line-height:1.2; letter-spacing:-0.01em;
+  color: var(--ink);
+  margin-bottom:14px;
+}
+@media (max-width:860px){
+  .cols{ grid-template-columns:1fr; gap:44px; }
+}
+
+/* ============================================================
+   11. CLIENT WORK
+   ============================================================ */
+.work-list{ margin-top: clamp(48px, 8vh, 96px); }
+.work-row{
+  position:relative;
+  display:grid;
+  grid-template-columns: 56px 1fr 220px 80px 24px;
+  align-items:center;
+  gap: 12px;
+  padding:28px 0;
+  border-top:1px solid var(--rule);
+  overflow:hidden;
+  opacity:0;
+  transform: translateY(28px);
+  transition: opacity .80s var(--e-quart),
+              transform .80s var(--e-quart),
+              border-color .6s var(--e-soft);
+}
+.is-in .work-row{ opacity:1; transform: translateY(0); }
+.work-row:last-child{ border-bottom:1px solid var(--rule); }
+
+.work-row::before{
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(90deg, rgba(232,166,87,0.07), rgba(232,166,87,0));
+  transform: scaleX(0); transform-origin:left;
+  transition: transform .6s var(--e-expo);
+  pointer-events:none;
+}
+.work-row .n{
+  font-family: var(--mono); font-weight:300;
+  font-size:12px; letter-spacing:0.12em; color: var(--ink-3);
+}
+.work-row .client{
+  font-family: var(--serif); font-weight:400;
+  font-size: clamp(26px, 3.6vw, 54px);
+  line-height:1.15; letter-spacing:-0.01em;
+  color: var(--ink);
+  transition: transform .5s var(--e-expo);
+}
+.work-row .disc,.work-row .yr{
+  font-family: var(--mono); font-weight:300;
+  font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+  color: var(--ink-3);
+}
+.work-row .yr{ text-align:right; }
+.work-row .go{
+  font-size:14px; color: var(--amber);
+  opacity:0.25; transform: rotate(-45deg);
+  transition: opacity .5s var(--e-soft), transform .5s var(--e-expo);
+  text-align:right;
+}
+
+@media (hover:hover) and (pointer:fine){
+  .work-row:hover{ border-top-color: var(--rule-strong); }
+  .work-row:hover::before{ transform: scaleX(1); }
+  .work-row:hover .client{ transform: translateX(12px); }
+  .work-row:hover .go{ opacity:1; transform: rotate(0deg); }
+}
+
+@media (max-width:860px){
+  .work-row{
+    grid-template-columns: 40px 1fr;
+    row-gap:6px;
+    padding:22px 0;
+  }
+  .work-row .client{ grid-column:2; }
+  .work-row .disc{ grid-column:2; font-size:11px; }
+  .work-row .yr{ grid-column:2; text-align:left; font-size:11px; }
+  .work-row .go{ display:none; }
+}
+
+/* ============================================================
+   12. CONCEPTS
+   ============================================================ */
+.grid-cards{
+  margin-top: clamp(48px, 8vh, 96px);
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(16px, 2.4vw, 32px);
+}
+.concept-card{
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.25s var(--e-expo);
+  background: var(--bg);   /* solid tile — caption never sits on open canvas */
+}
+.is-in .concept-card{ clip-path: inset(0 0 0 0); }
+
+.plate{
+  position:relative;
+  aspect-ratio: 4 / 3;
+  border:1px solid var(--rule);
+  transform: scale(1.08);
+  transition: transform 1.25s var(--e-expo), border-color .7s var(--e-soft);
+  overflow:hidden;
+  background:
+    radial-gradient(78% 62% at 26% 20%, rgba(232,166,87,0.20), transparent 64%),
+    radial-gradient(52% 44% at 76% 82%, rgba(242,237,228,0.055), transparent 72%),
+    repeating-linear-gradient(var(--a),
+        rgba(242,237,228,0.045) 0 1px, rgba(242,237,228,0) 1px 8px),
+    linear-gradient(168deg, #111111 0%, #060606 72%);
+}
+.is-in .concept-card .plate{ transform: scale(1); }
+
+@media (hover:hover) and (pointer:fine){
+  .concept-card:hover .plate{ transform: scale(1.02); border-color: var(--amber-dim); }
+}
+
+.cap{
+  display:flex; align-items:baseline; justify-content:space-between; gap:16px;
+  padding:18px 0 8px;
+}
+.cap h3{
+  font-family: var(--serif); font-weight:400;
+  font-size: clamp(20px, 2.4vw, 30px); line-height:1.2; letter-spacing:-0.01em;
+  color: var(--ink);
+}
+.cap .meta{
+  font-family: var(--mono); font-weight:300;
+  font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+  color: var(--ink-3); text-align:right;
+}
+@media (max-width:860px){
+  .grid-cards{ grid-template-columns:1fr; }
+}
+
+/* ============================================================
+   13. CONTACT + FOOTER
+   ============================================================ */
+#contact{ min-height:90vh; min-height:90svh; }
+.links{ margin-top: clamp(48px, 8vh, 96px); }
+.lnk{
+  display:flex; align-items:baseline; justify-content:space-between; gap:20px;
+  padding:22px 0;
+  border-top:1px solid var(--rule);
+  transition: border-color .5s var(--e-soft);
+}
+.lnk:last-child{ border-bottom:1px solid var(--rule); }
+.lnk .lab{
+  font-family: var(--mono); font-weight:300;
+  font-size:11px; letter-spacing:0.20em; text-transform:uppercase;
+  color: var(--ink-3);
+  flex:0 0 auto;
+}
+.lnk .val{
+  font-family: var(--serif); font-weight:400;
+  font-size: clamp(20px, 2.6vw, 34px); line-height:1.2; letter-spacing:-0.01em;
+  color: var(--ink);
+  text-align:right;
+  word-break:break-word;
+  transition: color .5s var(--e-expo), transform .5s var(--e-expo);
+}
+@media (hover:hover) and (pointer:fine){
+  .lnk:hover{ border-top-color: var(--rule-strong); }
+  .lnk:hover .val{ color: var(--amber); transform: translateX(10px); }
+}
+
+footer{ position:relative; z-index:10; }
+.foot{
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding:40px 0 56px;
+  border-top:1px solid var(--rule);
+  font-family: var(--mono); font-weight:300;
+  font-size:10px; letter-spacing:0.20em; text-transform:uppercase;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   14. REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .grain{ animation:none; }
+  .dot-live,.scroll-cue i::after{ animation:none; }
+  .ch{
+    filter:none; transform:none;
+    transition: opacity .4s linear !important;
+    transition-delay:0s !important;
+  }
+  [data-reveal] .rv{
+    filter:none; transform:none;
+    transition: opacity .4s linear !important;
+    transition-delay:0s !important;
+  }
+  .rule{ transition: transform .4s linear; }
+  .work-row{ transform:none; transition: opacity .4s linear !important; }
+  .concept-card,.concept-card .plate{ transition: none; }
+  .concept-card{ clip-path: inset(0 0 0 0); }
+  .concept-card .plate{ transform:none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#hero"><span class="dot-live" aria-hidden="true"></span>Mr Deeper</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#studio" data-opt>Studio</a>
+      <a href="#work">Work</a>
+      <a href="#concepts">Concepts</a>
+      <a href="#contact" data-opt>Contact</a>
+    </nav>
+    <a class="pill" href="https://wa.me/491777955946" target="_blank" rel="noopener">WhatsApp ↗</a>
+  </div>
+</header>
+
+<div class="rail" aria-hidden="true">
+  <div class="rail-count"><b id="railNum">01</b>/05</div>
+  <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
+</div>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section id="hero" data-reveal>
+    <div class="hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow rv">Independent Creative Studio</p>
+        <h1 class="h-title split">Mr Deeper<br><em>Studio</em></h1>
+        <p class="lead rv">A creative studio for brands that would rather be felt than
+          skimmed. Direction, motion and identity — built one layer deeper.</p>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <p class="status"><span class="dot-live" aria-hidden="true"></span>Available for new work — 2026</p>
+      <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+    </div>
+  </section>
+
+  <!-- ============ APPROACH ============ -->
+  <section id="studio" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow rv">01 — Approach</p>
+      <h2 class="sec-title split">We work below the obvious.</h2>
+
+      <div class="cols">
+        <div class="col">
+          <div class="rule"></div>
+          <span class="idx">01</span>
+          <h3 class="rv">Direction</h3>
+          <p class="body rv">Concept, art direction and the thinking that holds a
+            campaign together.</p>
+        </div>
+        <div class="col">
+          <div class="rule"></div>
+          <span class="idx">02</span>
+          <h3 class="rv">Motion</h3>
+          <p class="body rv">Animation, edit and sound-led storytelling for screens of
+            every size.</p>
+        </div>
+        <div class="col">
+          <div class="rule"></div>
+          <span class="idx">03</span>
+          <h3 class="rv">Identity</h3>
+          <p class="body rv">Marks, systems and type that stay recognisable at any depth.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLIENT WORK ============ -->
+  <section id="work" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow rv">02 — Client Work</p>
+      <h2 class="sec-title split">Selected client work.</h2>
+
+      <!-- PLACEHOLDER project data — swap for real clients -->
+      <div class="work-list">
+        <a class="work-row" href="#contact">
+          <span class="n">01</span>
+          <span class="client">Nordhavn Atelier</span>
+          <span class="disc">Brand Film</span>
+          <span class="yr">2025</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work-row" href="#contact">
+          <span class="n">02</span>
+          <span class="client">Kestrel Audio</span>
+          <span class="disc">Identity &amp; Motion</span>
+          <span class="yr">2025</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work-row" href="#contact">
+          <span class="n">03</span>
+          <span class="client">Halden Coffee Roasters</span>
+          <span class="disc">Campaign Direction</span>
+          <span class="yr">2024</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work-row" href="#contact">
+          <span class="n">04</span>
+          <span class="client">Vela Interiors</span>
+          <span class="disc">Launch Film</span>
+          <span class="yr">2024</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+        <a class="work-row" href="#contact">
+          <span class="n">05</span>
+          <span class="client">Prism Athletic</span>
+          <span class="disc">Social Systems</span>
+          <span class="yr">2023</span>
+          <span class="go" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONCEPTS ============ -->
+  <section id="concepts" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow rv">03 — Concepts</p>
+      <h2 class="sec-title split">Self-initiated.</h2>
+      <p class="lead rv" style="margin-top:26px">Work made for no one but us. Where the
+        studio tests what it believes.</p>
+
+      <!-- PLACEHOLDER concept data -->
+      <div class="grid-cards">
+        <article class="concept-card">
+          <div class="plate" style="--a:0deg"></div>
+          <div class="cap"><h3>Undertow</h3><span class="meta">01 — Generative type study</span></div>
+        </article>
+        <article class="concept-card">
+          <div class="plate" style="--a:90deg"></div>
+          <div class="cap"><h3>Low Light</h3><span class="meta">02 — Motion sketch</span></div>
+        </article>
+        <article class="concept-card">
+          <div class="plate" style="--a:24deg"></div>
+          <div class="cap"><h3>Sediment</h3><span class="meta">03 — Poster series</span></div>
+        </article>
+        <article class="concept-card">
+          <div class="plate" style="--a:-24deg"></div>
+          <div class="cap"><h3>Nocturne</h3><span class="meta">04 — Sound-reactive study</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" data-reveal>
+    <div class="wrap">
+      <p class="eyebrow rv">04 — Contact</p>
+      <h2 class="sec-title split">Let's go <em>deeper</em>.</h2>
+      <p class="lead rv" style="margin-top:26px">Tell us what you're making. We'll tell
+        you where the depth is.</p>
+
+      <div class="links">
+        <a class="lnk" href="mailto:denizzirig@gmail.com">
+          <span class="lab">Email</span><span class="val">denizzirig@gmail.com</span>
+        </a>
+        <a class="lnk" href="https://instagram.com/mrdeeperstudio" target="_blank" rel="noopener">
+          <span class="lab">Instagram</span><span class="val">@mrdeeperstudio</span>
+        </a>
+        <a class="lnk" href="https://wa.me/491777955946" target="_blank" rel="noopener">
+          <span class="lab">WhatsApp</span><span class="val">+49 177 795 5946</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span>© 2026 Mr Deeper Studio</span>
+      <span>All rights reserved</span>
+    </div>
+  </div>
+</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   A. DEVICE TIER  (§3.1)
+   ============================================================ */
+const IS_TOUCH = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+const IS_SMALL = window.innerWidth < 860;
+const LOW      = IS_TOUCH || IS_SMALL;
+const REDUCED  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE     = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+const CFG = {
+  shellCount : LOW ? 2400 : 6000,
+  dustCount  : LOW ? 120  : 320,
+  cageDetail : LOW ? 1    : 2,
+  rings      : LOW ? 1    : 2,
+  fov        : LOW ? 52   : 42,
+  fit        : LOW ? 1.32 : 1.0,
+  pointSize  : LOW ? 26.0 : 34.0,
+  dprCap     : LOW ? 1.5  : 2
+};
+
+/* On narrow screens copy is full-width and sits low, so the Core is lifted
+   into the upper half of the frame instead of behind the type. */
+const CORE_Y = LOW ? 1.15 : 0;
+
+/* ============================================================
+   B. GRAIN TEXTURE  (§5.4)
+   ============================================================ */
+(function buildGrain(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4){
+    const v = Math.random() * 255;
+    img.data[i] = img.data[i+1] = img.data[i+2] = v;
+    img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  document.querySelector('.grain').style.backgroundImage = `url(${c.toDataURL()})`;
+})();
+
+/* ============================================================
+   C. TEXT SPLIT  (§6.1)
+   ============================================================ */
+function splitEl(el){
+  const label = Array.from(el.childNodes)
+    .map(n => n.tagName === 'BR' ? ' ' : n.textContent)
+    .join('').replace(/\s+/g, ' ').trim();
+  el.setAttribute('aria-label', label);
+  let i = 0;
+  (function walk(node){
+    Array.from(node.childNodes).forEach(child => {
+      if (child.nodeType === Node.TEXT_NODE){
+        const frag = document.createDocumentFragment();
+        for (const ch of child.textContent){
+          const s = document.createElement('span');
+          s.setAttribute('aria-hidden', 'true');
+          if (ch === ' ' || ch === '\n' || ch === '\t'){
+            s.className = 'sp';
+            s.innerHTML = '&nbsp;';
+          } else {
+            s.className = 'ch';
+            s.textContent = ch;
+            s.style.transitionDelay = (i * 0.028).toFixed(3) + 's';
+            i++;
+          }
+          frag.appendChild(s);
+        }
+        node.replaceChild(frag, child);
+      } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR'){
+        walk(child);
+      }
+    });
+  })(el);
+}
+document.querySelectorAll('.split').forEach(splitEl);
+
+/* stagger for .rv siblings, cards and work rows (§6.2 / 6.4 / 6.5) */
+document.querySelectorAll('[data-reveal]').forEach(sec => {
+  sec.querySelectorAll('.rv').forEach((n, i) => {
+    n.style.transitionDelay = (0.22 + i * 0.08).toFixed(3) + 's';
+  });
+  sec.querySelectorAll('.rule').forEach((n, i) => {
+    n.style.transitionDelay = (i * 0.12).toFixed(3) + 's';
+  });
+  sec.querySelectorAll('.concept-card').forEach((card, i) => {
+    const d = (i * 0.12).toFixed(3) + 's';
+    card.style.transitionDelay = d;
+    const plate = card.querySelector('.plate');
+    if (plate) plate.style.transitionDelay = d;
+  });
+  sec.querySelectorAll('.work-row').forEach((row, i) => {
+    row.style.transitionDelay = (i * 0.07).toFixed(3) + 's';
+  });
+});
+
+/* ============================================================
+   D. REVEAL OBSERVER  (§6)
+   ============================================================ */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting){
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.25, rootMargin: '0px 0px -12% 0px' });
+
+document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+requestAnimationFrame(() => document.getElementById('hero').classList.add('is-in'));
+
+/* ============================================================
+   E. CUSTOM CURSOR  (§5.3)
+   ============================================================ */
+let curX = window.innerWidth / 2, curY = window.innerHeight / 2;
+let ringX = curX, ringY = curY;
+const cDot  = document.querySelector('.cursor-dot');
+const cRing = document.querySelector('.cursor-ring');
+
+if (FINE){
+  window.addEventListener('mousemove', (e) => {
+    curX = e.clientX; curY = e.clientY;
+    cDot.style.transform = `translate(${curX}px, ${curY}px) translate(-50%,-50%)`;
+  }, { passive: true });
+
+  document.querySelectorAll('a, button, .work-row, .concept-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cRing.classList.add('hot'));
+    el.addEventListener('mouseleave', () => cRing.classList.remove('hot'));
+  });
+}
+
+/* ============================================================
+   F. POINTER PARALLAX
+   ============================================================ */
+let px = 0, py = 0, tpx = 0, tpy = 0;
+window.addEventListener('mousemove', (e) => {
+  tpx = (e.clientX / window.innerWidth)  * 2 - 1;
+  tpy = (e.clientY / window.innerHeight) * 2 - 1;
+}, { passive: true });
+
+/* ============================================================
+   G. SCROLL STATE
+   ============================================================ */
+let s = 0, maxScroll = 1, scrollVel = 0;
+const railFill = document.getElementById('railFill');
+const railNum  = document.getElementById('railNum');
+const scrim    = document.getElementById('scrim');
+const SECTIONS  = ['hero','studio','work','concepts','contact']
+  .map(id => document.getElementById(id));
+let railIdx = -1;
+
+function measure(){
+  maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+}
+measure();
+if ('ResizeObserver' in window){
+  new ResizeObserver(measure).observe(document.body);
+}
+
+/* ============================================================
+   H. WEBGL STAGE
+   ============================================================ */
+const canvas = document.getElementById('stage');
+let renderer, scene, camera, core, shell, cage, ring1, ring2, glow, dust;
+let shellU, cageU, bgU;
+let dustData = [];
+const clock = new THREE.Clock();
+let W = window.innerWidth, H = window.innerHeight;
+let webglOK = true;
+
+const NOISE_GLSL = `
+float hash(float n){ return fract(sin(n) * 43758.5453123); }
+float noise(vec3 x){
+  vec3 p = floor(x), f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  float n = p.x + p.y * 57.0 + 113.0 * p.z;
+  return mix(mix(mix(hash(n +   0.0), hash(n +   1.0), f.x),
+                 mix(hash(n +  57.0), hash(n +  58.0), f.x), f.y),
+             mix(mix(hash(n + 113.0), hash(n + 114.0), f.x),
+                 mix(hash(n + 170.0), hash(n + 171.0), f.x), f.y), f.z);
+}
+`;
+
+const LIGHTS_GLSL = `
+const vec3  L_KEY_DIR = vec3( 0.4527, 0.7244, 0.5232);
+const float L_KEY_INT = 1.00;
+const vec3  L_RIM_DIR = vec3(-0.6215, 0.1804, -0.7620);
+const float L_RIM_INT = 0.55;
+const float L_AMB     = 0.28;
+`;
+
+function softDot(size, stops){
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  stops.forEach(([o, col]) => g.addColorStop(o, col));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function initStage(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color('#0a0a0a');
+  scene.fog = new THREE.FogExp2('#0a0a0a', 0.085);
+
+  camera = new THREE.PerspectiveCamera(CFG.fov, W / H, 0.1, 60);
+  const phi0 = 0.35, rad0 = 5.60 * CFG.fit;
+  camera.position.set(Math.sin(phi0) * rad0, 1.10, Math.cos(phi0) * rad0);
+  scene.add(camera);
+
+  renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !LOW,
+    alpha: false,
+    powerPreference: 'high-performance'
+  });
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, CFG.dprCap));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = false;
+
+  buildBackground();
+  core = new THREE.Group();
+  scene.add(core);
+  buildShell();
+  buildCage();
+  buildRings();
+  buildGlow();
+  buildDust();
+}
+
+/* ---- background haze plane (§3.10) ---- */
+function buildBackground(){
+  bgU = {
+    uTime:       { value: 0 },
+    uResolution: { value: new THREE.Vector2(W, H) },
+    uScroll:     { value: 0 },
+    uAtten:      { value: 1 }
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: bgU,
+    depthTest: false,
+    depthWrite: false,
+    fog: false,
+    vertexShader: `
+      void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec2  uResolution;
+      uniform float uScroll;
+      uniform float uAtten;
+
+      float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+      void main(){
+        vec2 uv = gl_FragCoord.xy / uResolution.xy;
+        vec2 p  = (gl_FragCoord.xy - 0.5 * uResolution.xy) / uResolution.y;
+
+        vec3 col = mix(vec3(0.0196), vec3(0.0431), smoothstep(0.0, 1.0, uv.y));
+
+        float breathe = 0.5 + 0.5 * sin(uTime * 0.22);
+        vec2  gc = vec2(0.0, 0.10 - uScroll * 0.35);
+        float r  = length(p - gc);
+        col += vec3(0.910, 0.651, 0.341) * exp(-r * r * (2.60 - breathe * 0.50))
+               * (0.055 + breathe * 0.022) * uAtten;
+
+        col *= 1.0 - dot(p, p) * 0.28;
+        col += (hash21(gl_FragCoord.xy + fract(uTime) * 97.13) - 0.5) * 0.016;
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mat);
+  bg.position.set(0, 0, -14);
+  bg.renderOrder = -10;
+  bg.frustumCulled = false;
+  camera.add(bg);
+}
+
+/* ---- particle shell (§3.5) ---- */
+function buildShell(){
+  const N = CFG.shellCount;
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  const pos = new Float32Array(N * 3);
+  const dir = new Float32Array(N * 3);
+  const sed = new Float32Array(N);
+  const scl = new Float32Array(N);
+
+  for (let i = 0; i < N; i++){
+    const y   = 1 - (i / (N - 1)) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - y * y));
+    const th  = GOLDEN * i;
+    const x = Math.cos(th) * rad, z = Math.sin(th) * rad;
+    dir[i*3] = x;         dir[i*3+1] = y;         dir[i*3+2] = z;
+    pos[i*3] = x * 1.28;  pos[i*3+1] = y * 1.28;  pos[i*3+2] = z * 1.28;
+    sed[i] = Math.random();
+    scl[i] = 0.60 + Math.random() * 0.90;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aDir',     new THREE.BufferAttribute(dir, 3));
+  geo.setAttribute('aSeed',    new THREE.BufferAttribute(sed, 1));
+  geo.setAttribute('aScale',   new THREE.BufferAttribute(scl, 1));
+
+  shellU = {
+    uTime:       { value: 0 },
+    uDisperse:   { value: 0 },
+    uPixelRatio: { value: renderer.getPixelRatio() },
+    uSize:       { value: CFG.pointSize },
+    uOpacity:    { value: 0.92 },
+    uPointer:    { value: new THREE.Vector2(0, 0) },
+    uWarm:       { value: new THREE.Color(0.949, 0.929, 0.894) },
+    uAmber:      { value: new THREE.Color(0.910, 0.651, 0.341) }
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: shellU,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uDisperse;
+      uniform float uSize;
+      uniform float uPixelRatio;
+      uniform vec2  uPointer;
+
+      attribute vec3  aDir;
+      attribute float aSeed;
+      attribute float aScale;
+
+      varying float vAmber;
+      varying float vGlow;
+      ${NOISE_GLSL}
+
+      void main(){
+        float t = uTime * 0.16;
+
+        float n1 = noise(aDir * 2.10 + vec3( t,  t * 0.70, -t * 0.50));
+        float n2 = noise(aDir * 5.30 - vec3( t * 1.30, -t,  t * 0.90));
+        float breathe = sin(uTime * 0.45 + aSeed * 6.28318) * 0.5 + 0.5;
+
+        float radial = (n1 - 0.5) * (0.22 + uDisperse * 1.35)
+                     + (n2 - 0.5) * (0.06 + uDisperse * 0.30)
+                     + breathe * 0.035;
+
+        vec3 p = position + aDir * radial;
+
+        vec3 tang = normalize(cross(vec3(0.0, 1.0, 0.0), aDir) + vec3(1e-5));
+        p += tang * ((n1 - 0.5) * (0.10 + uDisperse * 0.55));
+
+        p.x +=  uPointer.x * 0.12;
+        p.y += -uPointer.y * 0.09;
+
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * aScale * uPixelRatio * (1.0 / max(0.001, -mv.z));
+
+        vec3 vDir = normalize(-mv.xyz);
+        vec3 nV   = normalize(normalMatrix * aDir);
+        float fres = 1.0 - abs(dot(nV, vDir));
+
+        vAmber = clamp(smoothstep(0.25, 0.95, fres) * 0.85 + uDisperse * 0.25, 0.0, 1.0);
+        vGlow  = 0.35 + 0.65 * pow(fres, 1.6) + breathe * 0.12;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3  uWarm;
+      uniform vec3  uAmber;
+      uniform float uOpacity;
+      varying float vAmber;
+      varying float vGlow;
+
+      void main(){
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.50, 0.04, d);
+        a *= a;
+        vec3 col = mix(uWarm, uAmber, vAmber);
+        gl_FragColor = vec4(col * (0.60 + vGlow * 0.90),
+                            a * uOpacity * (0.45 + vGlow * 0.55));
+      }
+    `
+  });
+
+  shell = new THREE.Points(geo, mat);
+  shell.frustumCulled = false;
+  core.add(shell);
+}
+
+/* ---- wireframe cage (§3.6) ---- */
+function buildCage(){
+  const geo = new THREE.WireframeGeometry(
+    new THREE.IcosahedronGeometry(1.62, CFG.cageDetail)
+  );
+
+  cageU = {
+    uTime:     { value: 0 },
+    uDisperse: { value: 0 },
+    uPointer:  { value: new THREE.Vector2(0, 0) },
+    uOpacity:  { value: 0.26 },
+    uWarm:     { value: new THREE.Color(0.949, 0.929, 0.894) },
+    uAmber:    { value: new THREE.Color(0.910, 0.651, 0.341) }
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    uniforms: cageU,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uDisperse;
+      uniform vec2  uPointer;
+      varying float vShade;
+      ${NOISE_GLSL}
+      ${LIGHTS_GLSL}
+
+      void main(){
+        vec3 d = normalize(position);
+        float t = uTime * 0.16;
+        float n1 = noise(d * 2.10 + vec3(t, t * 0.70, -t * 0.50));
+
+        vec3 p = position + d * ((n1 - 0.5) * (0.10 + uDisperse * 0.42));
+        p.x +=  uPointer.x * 0.12;
+        p.y += -uPointer.y * 0.09;
+
+        vec3 nrm = normalize(normalMatrix * d);
+        float key = max(0.0, dot(nrm, L_KEY_DIR)) * L_KEY_INT;
+        float rim = pow(max(0.0, dot(nrm, L_RIM_DIR)), 2.0) * L_RIM_INT;
+        vShade = L_AMB + key * 0.55 + rim;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3  uWarm;
+      uniform vec3  uAmber;
+      uniform float uOpacity;
+      varying float vShade;
+
+      void main(){
+        vec3 col = mix(uWarm, uAmber, 0.45);
+        gl_FragColor = vec4(col * vShade, uOpacity * (0.35 + vShade * 0.65));
+      }
+    `
+  });
+
+  cage = new THREE.LineSegments(geo, mat);
+  cage.frustumCulled = false;
+  core.add(cage);
+}
+
+/* ---- aperture rings (§3.7) ---- */
+function makeRing(radius, opacity){
+  const SEG = 256;
+  const pts = [];
+  for (let i = 0; i <= SEG; i++){
+    const a = (i / SEG) * Math.PI * 2;
+    pts.push(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  return new THREE.LineLoop(g, new THREE.LineBasicMaterial({
+    color: new THREE.Color('#e8a657'),
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  }));
+}
+function buildRings(){
+  ring1 = makeRing(2.15, 0.20);
+  ring1.rotation.set(Math.PI * 0.5, 0, 0);
+  core.add(ring1);
+
+  if (CFG.rings > 1){
+    ring2 = makeRing(2.62, 0.12);
+    ring2.rotation.set(Math.PI * 0.5, 0, 0.42);
+    core.add(ring2);
+  }
+}
+
+/* ---- core glow sprite (§3.8) ---- */
+function buildGlow(){
+  const tex = softDot(128, [
+    [0.00, 'rgba(255, 224, 178, 0.95)'],
+    [0.18, 'rgba(232, 166,  87, 0.55)'],
+    [0.45, 'rgba(232, 166,  87, 0.16)'],
+    [1.00, 'rgba(0, 0, 0, 0)']
+  ]);
+  glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    depthTest: false,
+    transparent: true,
+    opacity: 0.85,
+    fog: false
+  }));
+  glow.scale.set(4.60, 4.60, 1);
+  glow.renderOrder = -1;
+  core.add(glow);
+}
+
+/* ---- dust motes (§3.9) ---- */
+function buildDust(){
+  const N = CFG.dustCount;
+  const pos = new Float32Array(N * 3);
+  dustData = new Array(N);
+  for (let i = 0; i < N; i++){
+    pos[i*3]   = (Math.random() - 0.5) * 14;
+    pos[i*3+1] = (Math.random() - 0.5) * 9;
+    pos[i*3+2] = (Math.random() - 0.5) * 14;
+    dustData[i] = {
+      vy: 0.035 + Math.random() * 0.050,
+      sway: 0.4 + Math.random() * 1.1,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+
+  const tex = softDot(32, [
+    [0.00, 'rgba(255,255,255,1)'],
+    [0.35, 'rgba(255,255,255,0.5)'],
+    [1.00, 'rgba(255,255,255,0)']
+  ]);
+
+  dust = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.028,
+    color: new THREE.Color('#f2ede4'),
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    sizeAttenuation: true,
+    map: tex
+  }));
+  dust.frustumCulled = false;
+  scene.add(dust);
+}
+
+/* ============================================================
+   I. RESIZE  (§8.1)
+   ============================================================ */
+let resizeT = null;
+function onResize(){
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    W = window.innerWidth; H = window.innerHeight;
+    measure();
+    if (!webglOK) return;
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    renderer.setSize(W, H);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, CFG.dprCap));
+    shellU.uPixelRatio.value = renderer.getPixelRatio();
+    bgU.uResolution.value.set(W, H);
+  }, 150);
+}
+window.addEventListener('resize', onResize);
+
+/* ============================================================
+   J. VISIBILITY  (§8.2)
+   ============================================================ */
+let visible = !document.hidden;
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+
+/* ============================================================
+   K. RAIL  (§5.2)
+   ============================================================ */
+function updateRail(){
+  railFill.style.height = (s * 100).toFixed(2) + '%';
+  const mid = window.scrollY + window.innerHeight * 0.5;
+  let idx = 0;
+  for (let i = 0; i < SECTIONS.length; i++){
+    const el = SECTIONS[i];
+    if (el && el.offsetTop <= mid) idx = i;
+  }
+  if (idx !== railIdx){
+    railIdx = idx;
+    railNum.textContent = String(idx + 1).padStart(2, '0');
+  }
+}
+
+/* ============================================================
+   L. ANIMATION LOOP  (§8)
+   ============================================================ */
+const targetPos = new THREE.Vector3();
+
+function tick(){
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t  = clock.getElapsedTime();
+
+  /* 1 — scroll */
+  const targetScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  if (!REDUCED){
+    scrollVel = Math.abs(targetScroll - s);
+    s += (targetScroll - s) * 0.055;
+  }
+
+  /* 2 — pointer */
+  px += (tpx - px) * 0.060;
+  py += (tpy - py) * 0.060;
+
+  /* 3 — cursor ring */
+  if (FINE){
+    ringX += (curX - ringX) * 0.160;
+    ringY += (curY - ringY) * 0.160;
+    cRing.style.transform = `translate(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px) translate(-50%,-50%)`;
+  }
+
+  /* 4a — reading bias: how far we are inside the text-heavy sections.
+     Driven by raw scroll, not the smoothed value, so it still tracks the page
+     when REDUCED has frozen the camera. */
+  const bias = smoothstep(0.06, 0.26, targetScroll)
+             * (1.0 - smoothstep(0.84, 0.98, targetScroll));
+  scrim.style.opacity = (0.46 * bias).toFixed(3);
+
+  /* 11 — rail */
+  updateRail();
+
+  if (!webglOK){ return; }
+
+  /* 4 — disperse */
+  const bloom = REDUCED ? 0.12
+    : smoothstep(0.10, 0.48, s) * (1.0 - smoothstep(0.70, 0.96, s));
+  const kick  = REDUCED ? 0 : Math.min(0.35, scrollVel * 7.0);
+  shellU.uDisperse.value += ((bloom + kick) - shellU.uDisperse.value) * 0.08;
+  cageU.uDisperse.value = shellU.uDisperse.value;
+  const disperse = shellU.uDisperse.value;
+
+  /* 5 — core motion */
+  if (!REDUCED) core.rotation.y += dt * 0.045;
+  core.rotation.x = py * 0.10;
+  core.rotation.z = px * 0.03;
+  core.position.y = CORE_Y + (REDUCED ? 0 : Math.sin(t * 0.35) * 0.06);
+
+  /* 6 — rings */
+  if (!REDUCED){
+    ring1.rotation.z += dt * 0.060;
+    if (ring2) ring2.rotation.z -= dt * 0.040;
+  }
+  ring1.rotation.x = Math.PI * 0.5 + s * 0.55;
+
+  /* 7 — glow */
+  const gk = 4.60 + (REDUCED ? 0 : Math.sin(t * 0.60) * 0.22) + disperse * 1.10;
+  glow.scale.set(gk, gk, 1);
+
+  /* 7a — Core recedes in presence while the reading sections are on screen,
+     so type never competes with the particle field. */
+  shellU.uOpacity.value      = 0.92 * (1.0 - 0.42 * bias);
+  cageU.uOpacity.value       = 0.26 * (1.0 - 0.35 * bias);
+  glow.material.opacity      = 0.85 * (1.0 - 0.60 * bias);
+  dust.material.opacity      = 0.42 * (1.0 - 0.35 * bias);
+  ring1.material.opacity     = 0.20 * (1.0 - 0.40 * bias);
+  if (ring2) ring2.material.opacity = 0.12 * (1.0 - 0.40 * bias);
+
+  /* 8 — dust */
+  if (!REDUCED){
+    const arr = dust.geometry.attributes.position.array;
+    for (let i = 0; i < dustData.length; i++){
+      const d = dustData[i], j = i * 3;
+      arr[j+1] += d.vy * dt * (1.0 + scrollVel * 6.0);
+      arr[j]   += Math.sin(t * d.sway + d.phase) * 0.045 * dt;
+      if (arr[j+1] > 4.5){
+        arr[j+1] = -4.5;
+        arr[j]   = (Math.random() - 0.5) * 10;
+        arr[j+2] = (Math.random() - 0.5) * 10;
+      }
+    }
+    dust.geometry.attributes.position.needsUpdate = true;
+  }
+
+  /* 9 — camera path */
+  const phi = s * Math.PI * 1.55 + 0.35;
+  const rad = (5.60 + Math.sin(s * Math.PI) * 1.60) * CFG.fit;
+  const yPos = 1.15 * Math.cos(s * Math.PI) - 0.05;
+  targetPos.set(
+    Math.sin(phi) * rad + px * 0.35,
+    yPos + py * 0.22,
+    Math.cos(phi) * rad
+  );
+  camera.position.lerp(targetPos, 0.045);
+  camera.lookAt(0, -0.05 + s * 0.30, 0);
+
+  /* 10 — uniforms */
+  shellU.uTime.value = t;
+  shellU.uPointer.value.set(px, py);
+  cageU.uTime.value = t;
+  cageU.uPointer.value.set(px, py);
+  bgU.uTime.value = t;
+  bgU.uScroll.value = s;
+  bgU.uAtten.value = 1.0 - 0.55 * bias;
+
+  /* 12 — render */
+  if (visible) renderer.render(scene, camera);
+}
+
+function smoothstep(e0, e1, x){
+  const v = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return v * v * (3 - 2 * v);
+}
+
+/* ============================================================
+   M. BOOT  (§10 fallback)
+   ============================================================ */
+try {
+  initStage();
+} catch (err){
+  webglOK = false;
+  console.warn('WebGL unavailable — falling back to CSS stage.', err);
+  canvas.remove();
+  document.body.classList.add('no-webgl');
+}
+tick();
+</script>
+
+</body>
+</html>
